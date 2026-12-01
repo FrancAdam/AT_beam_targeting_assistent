@@ -16,11 +16,12 @@ public class CameraTargetTracker : MonoBehaviour
     [SerializeField] private Transform currentTarget;
     [SerializeField] private bool trackingOn = true;
 
-    private Transform pivot;
+    private Transform _pivot;
+    private bool _isActive;
 
     void Awake()
     {
-        pivot = new GameObject("TrackingPivot").transform;
+        _pivot = new GameObject("TrackingPivot").transform;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -32,7 +33,7 @@ public class CameraTargetTracker : MonoBehaviour
     // Lets you toggle the checkbox in the Inspector during play mode
     void OnValidate()
     {
-        if (Application.isPlaying && pivot != null)
+        if (Application.isPlaying && _pivot != null)
         {
             Apply();
         }
@@ -40,20 +41,32 @@ public class CameraTargetTracker : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (trackingOn && currentTarget != null)
+        if (!_isActive)
         {
-            UpdatePivot();
+            return;
         }
+
+        UpdatePivot();
     }
 
     private void UpdatePivot()
     {
-        pivot.position = playerCameraRoot.position;
+        _pivot.position = playerCameraRoot.position;
 
-        Vector3 dir = currentTarget.position - pivot.position;
+        Vector3 dir = currentTarget.position - _pivot.position;
         dir.y = 0f;
         if (dir.sqrMagnitude > 0.0001f)
-            pivot.rotation = Quaternion.LookRotation(dir, Vector3.up);
+            _pivot.rotation = Quaternion.LookRotation(dir, Vector3.up);
+    }
+
+    // Copy the tracking camera's look direction into the player controller,
+    // so when tracking ends the player camera is already facing the same way.
+    private void SyncPlayerCamera()
+    {
+        if (playerController == null) return;
+
+        Vector3 e = trackingCamera.transform.eulerAngles;
+        playerController.SetCameraAngles(e.y, Mathf.DeltaAngle(0f, e.x));
     }
 
 
@@ -61,17 +74,26 @@ public class CameraTargetTracker : MonoBehaviour
     {
         if (playerCamera == null || trackingCamera == null) return;
 
-        bool active = trackingOn && currentTarget != null;
+        bool wasActive = _isActive;
+        _isActive = trackingOn && currentTarget != null;
 
-        if (active) UpdatePivot();
+        // Tracking just ended: hand the current view back to the player camera
+        if (wasActive && !_isActive)
+            SyncPlayerCamera();
 
-        trackingCamera.Follow = pivot;          // pivot needed to keep the camera behind the player
+        if (_isActive)
+        {
+            UpdatePivot();
+        }
+
+        trackingCamera.Follow = _pivot;          // _pivot needed to keep the camera behind the player
         trackingCamera.LookAt = currentTarget;  // direction of the camera
-
-        trackingCamera.Priority.Value = playerCamera.Priority.Value + (active ? 10 : -10);
+        trackingCamera.Priority.Value = playerCamera.Priority.Value + (_isActive ? 10 : -10);
 
         if (playerController != null)
-            playerController.LockCameraPosition = active;
+        {
+            playerController.LockCameraPosition = _isActive;
+        }
     }
 
     // Call these later from the Beam eye tracking code
@@ -83,7 +105,19 @@ public class CameraTargetTracker : MonoBehaviour
 
     public void ToggleTracking()
     {
-        trackingOn = !trackingOn;
+        if (trackingOn)
+        {
+            trackingOn = false;
+            SetTarget(null);
+        }
+        else
+        {
+            trackingOn = true;
+        }
         Apply();
+    }
+    public bool GetTrackingStatus()
+    {
+        return trackingOn;
     }
 }

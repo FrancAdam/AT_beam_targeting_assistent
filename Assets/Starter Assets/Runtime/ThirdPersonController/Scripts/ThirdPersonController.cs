@@ -388,5 +388,11 @@ namespace StarterAssets
                 AudioSource.PlayClipAtPoint(LandingAudioClip, transform.TransformPoint(_controller.center), FootstepAudioVolume);
             }
         }
+
+        public void SetCameraAngles(float yaw, float pitch)
+        {
+            _cinemachineTargetYaw = yaw;
+            _cinemachineTargetPitch = ClampAngle(pitch - CameraAngleOverride, BottomClamp, TopClamp);
+        }
     }
 }

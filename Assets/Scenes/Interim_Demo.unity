@@ -144,7 +144,7 @@ GameObject:
   - component: {fileID: 101678818}
   m_Layer: 0
   m_Name: Cube_Target
-  m_TagString: Untagged
+  m_TagString: Targetable
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -630,7 +630,7 @@ GameObject:
   - component: {fileID: 1093686382}
   m_Layer: 0
   m_Name: Cube_Target
-  m_TagString: Untagged
+  m_TagString: Targetable
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1419,31 +1419,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3772016716445899988, guid: 9640a8a21f160a94d84168121fe8ce62, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.20000005
+      value: 0.7640002
       objectReference: {fileID: 0}
     - target: {fileID: 3772016716445899988, guid: 9640a8a21f160a94d84168121fe8ce62, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.44500002
+      value: 1.0450001
       objectReference: {fileID: 0}
     - target: {fileID: 3772016716445899988, guid: 9640a8a21f160a94d84168121fe8ce62, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -4
+      value: -3.5
       objectReference: {fileID: 0}
     - target: {fileID: 3772016716445899988, guid: 9640a8a21f160a94d84168121fe8ce62, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.99081165
       objectReference: {fileID: 0}
     - target: {fileID: 3772016716445899988, guid: 9640a8a21f160a94d84168121fe8ce62, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: 0.08239911
       objectReference: {fileID: 0}
     - target: {fileID: 3772016716445899988, guid: 9640a8a21f160a94d84168121fe8ce62, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0.10688167
       objectReference: {fileID: 0}
     - target: {fileID: 3772016716445899988, guid: 9640a8a21f160a94d84168121fe8ce62, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: 0.008888626
       objectReference: {fileID: 0}
     - target: {fileID: 7339628298636186883, guid: 9640a8a21f160a94d84168121fe8ce62, type: 3}
       propertyPath: m_LocalPosition.x

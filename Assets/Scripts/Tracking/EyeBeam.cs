@@ -13,7 +13,7 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
     [Header("Targeting")]
     [SerializeField] private string targetTag = "Targetable";
     [SerializeField] private float targetRadius = 2f;
-    //[Tooltip("Layers the eye beam ray can hit, Exclude player")]
+    //[Tooltip("Layers the eye beam ray can hit, Exclude player")] 
     //[SerializeField] private LayerMask beamMask = -0;
     [Tooltip("If a targetable has a child with this name, the camera aims at it instead")]
     [SerializeField] private string aimPointName = "CenterPoint";
@@ -58,16 +58,16 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
             return;
         }
 
-        Vector2 gaze = betInputDevice.viewportGazePosition.ReadValue();
+        Vector2 beam = betInputDevice.viewportGazePosition.ReadValue();
 
         // Direction comes from the real rendering camera (Main Camera),
         // which Cinemachine drives to match the PlayerFollowCamera.
-        Ray gazeRay = _cam.ViewportPointToRay(new Vector3(gaze.x, gaze.y, 0f));
+        Ray beamRay = _cam.ViewportPointToRay(new Vector3(beam.x, beam.y, 0f));
 
         Vector3 start = rayOrigin.TransformPoint(startOffset);
-        Vector3 end = Physics.Raycast(gazeRay, out RaycastHit hit, maxDistance)
+        Vector3 end = Physics.Raycast(beamRay, out RaycastHit hit, maxDistance)
             ? hit.point
-            : gazeRay.origin + gazeRay.direction * maxDistance;
+            : beamRay.origin + beamRay.direction * maxDistance;
 
         _beamEnd = end;
         _hasBeam = true;
@@ -127,7 +127,7 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
         }
 
         if (currentInRadius)
-            return _currentTarget;        // only the current target is in range: keep it
+            return null;        // only the current target is in range: keep it
 
         return null;                     // nothing in range
     }

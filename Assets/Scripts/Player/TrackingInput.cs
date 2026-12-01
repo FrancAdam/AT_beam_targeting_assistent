@@ -40,6 +40,10 @@ public class TrackingInput : MonoBehaviour
 
         if (_switchTarget.WasPressedThisFrame())
         {
+            if (!_camTracker.GetTrackingStatus()) // should stop from selecting targets when tracking is off
+            {
+                return;
+            }
             // Call getTarget() on EyeBeam
             Transform target = _eyeBeam.GetTarget();
             if (target == null)
