@@ -81,9 +81,9 @@ public class CameraTargetTracker : MonoBehaviour
         Apply();
     }
 
-    public void SetTrackingEnabled(bool on)
+    public void ToggleTracking()
     {
-        trackingOn = on;
+        trackingOn = !trackingOn;
         Apply();
     }
 }
