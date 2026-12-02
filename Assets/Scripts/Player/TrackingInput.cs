@@ -13,6 +13,8 @@ public class TrackingInput : MonoBehaviour
     private InputAction _deselectTarget;
     private InputAction _switchTarget;
     private InputAction _debugToggle;
+    private InputAction _increaseArea;
+    private InputAction _decreaseArea;
 
     private void OnEnable()
     {
@@ -30,6 +32,8 @@ public class TrackingInput : MonoBehaviour
         _deselectTarget = InputSystem.actions.FindAction("DeselectTarget"); // might need to be "Player/DeselectTarget"
         _switchTarget = InputSystem.actions.FindAction("SwitchTarget");
         _debugToggle = InputSystem.actions.FindAction("DebugToggle");
+        _increaseArea = InputSystem.actions.FindAction("IncreaseArea");
+        _decreaseArea = InputSystem.actions.FindAction("DecreaseArea");
     }
 
     // Update is called once per frame
@@ -59,6 +63,15 @@ public class TrackingInput : MonoBehaviour
         if (_debugToggle.WasPressedThisFrame())
         {
             _eyeBeam.ToggleDebug();
+        }
+
+        if (_increaseArea.WasPressedThisFrame())
+        {
+            _eyeBeam.AdjustArea(true);
+        }
+        if (_decreaseArea.WasPressedThisFrame())
+        {
+            _eyeBeam.AdjustArea(false);
         }
     }
 }

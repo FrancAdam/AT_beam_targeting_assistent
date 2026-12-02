@@ -12,7 +12,8 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
 
     [Header("Targeting")]
     [SerializeField] private string targetTag = "Targetable";
-    [SerializeField] private float targetRadius = 10f;
+    [SerializeField] private float gazeRadius = 0.1f;
+    [SerializeField] private float adjustTick = 0.05f;
     
     [Tooltip("If a targetable has a child with this name, the camera aims at it instead")]
     [SerializeField] private string aimPointName = "CenterPoint";
@@ -25,14 +26,13 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
 
     private LineRenderer _line;
     private Camera _cam;
-    private Transform _debugSphere;
-    private Material _debugMaterial;
 
     private Vector3 _beamEnd;
     private bool _hasBeam;
     private Transform _currentTarget;
-    private readonly Collider[] overlapBuffer = new Collider[32]; 
 
+    private Vector2 _gazeViewport;
+    private Texture2D _circleTex;
 
     private void Awake()
     { 
@@ -41,18 +41,19 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
         CreateDebug();
     }
 
-    private void OnDestroy()
-    {
-        if (_debugSphere != null)
-        {
-            Destroy(_debugSphere.gameObject);
-        }
-        if (_debugMaterial != null)
-        {
-            Destroy(_debugMaterial);
-        }
-    }
+    //private override void OnDestroy()
+    //{
+    //    base.OnDestroy();
 
+    //    if (_circleTex != null)
+    //    {
+    //        Destroy(_circleTex);
+    //    }
+    //}
+
+    /// <summary>
+    /// Creates the line and circle debug to signal where the player is looking
+    /// </summary>
     private void CreateDebug()
     {
         // Line
@@ -65,20 +66,28 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
             _line.material = new Material(Shader.Find("Sprites/Default"));
         _line.startColor = _line.endColor = Color.red;
 
-        // Sphere
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        go.name = "EyeBeam_DebugArea";
+        const int size = 128;
+        _circleTex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x + 0.5f) / size * 2f - 1f;
+                float dy = (y + 0.5f) / size * 2f - 1f;
+                _circleTex.SetPixel(x, y, dx * dx + dy * dy <= 1f ? Color.white : Color.clear);
+            }
+        _circleTex.Apply();
+    }
 
-        // no collider visual only
-        Destroy(go.GetComponent<Collider>());
+    private void OnGUI()
+    {
+        if (!debugShowArea || !_hasBeam) return;
 
-        // Sprites/Default supports transparency and works in any render pipeline
-        _debugMaterial = new Material(Shader.Find("Sprites/Default"));
-        _debugMaterial.color = debugAreaColor;
-        go.GetComponent<Renderer>().sharedMaterial = _debugMaterial;
+        float r = gazeRadius * Screen.height;
+        // GUI y runs top-down, viewport y runs bottom-up
+        Vector2 p = new Vector2(_gazeViewport.x * Screen.width, (1f - _gazeViewport.y) * Screen.height);
 
-        _debugSphere = go.transform;
-        _debugSphere.gameObject.SetActive(false);
+        GUI.color = debugAreaColor;
+        GUI.DrawTexture(new Rect(p.x - r, p.y - r, r * 2f, r * 2f), _circleTex);
     }
 
     private void LateUpdate()
@@ -99,6 +108,8 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
 
         Vector2 beam = betInputDevice.viewportGazePosition.ReadValue();
 
+        _gazeViewport = beam;
+
         // Direction comes from the real rendering camera (Main Camera),
         // which Cinemachine drives to match the PlayerFollowCamera.
         Ray beamRay = _cam.ViewportPointToRay(new Vector3(beam.x, beam.y, 0f));
@@ -118,7 +129,6 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
     {
         // Line and sphere are both debug-only
         _line.enabled = debugShowArea;
-        _debugSphere.gameObject.SetActive(debugShowArea);
 
         if (!debugShowArea)
         {
@@ -127,64 +137,71 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
         //line
         _line.SetPosition(0, start);
         _line.SetPosition(1, end);
-        //sphere
-        _debugSphere.position = end;
-        _debugSphere.localScale = Vector3.one * (targetRadius * 2f);
-        _debugMaterial.color = debugAreaColor;
     }
 
     private void HideVisuals()
     {
         _line.enabled = false;
-        if (_debugSphere != null) _debugSphere.gameObject.SetActive(false);
     }
 
+    /// <summary>
+    /// This is the main method used for selecting the actual target
+    /// - Selects the closes target to the center of the circle that ins'target already selected
+    /// </summary>
+    /// <returns></returns>
     public Transform GetTarget()
     {
-        if (!_hasBeam)
-        {
-            return null;
-        }
-
-        int count = Physics.OverlapSphereNonAlloc(
-            _beamEnd, targetRadius, overlapBuffer, ~0, QueryTriggerInteraction.Ignore);
+        if (!_hasBeam) return null;
 
         Transform bestOther = null;
         float bestOtherDist = float.MaxValue;
-        bool currentInRadius = false;
+        bool currentInRange = false;
 
-        for (int i = 0; i < count; i++)
+        foreach (GameObject go in GameObject.FindGameObjectsWithTag(targetTag))
         {
-            Collider col = overlapBuffer[i];
-            if (!col.CompareTag(targetTag)) continue;
+            Transform target = ResolveAimPoint(go.transform);
 
-            Transform t = ResolveAimPoint(col.transform);
+            float distance = ScreenDistance(target.position);
+            if (distance > gazeRadius) continue;          // behind camera or too far from the gaze
 
-            if (t == _currentTarget)
+            if (target == _currentTarget)
             {
-                currentInRadius = true;
+                currentInRange = true;
                 continue;
             }
 
-            // Distance from the end of the gaze ray to the closest point of this collider
-            float d = (col.bounds.ClosestPoint(_beamEnd) - _beamEnd).sqrMagnitude;
-            if (d < bestOtherDist)
+            if (distance < bestOtherDist)
             {
-                bestOtherDist = d;
-                bestOther = t;
+                bestOtherDist = distance;
+                bestOther = target;
             }
         }
 
         if (bestOther != null)
         {
-            _currentTarget = bestOther;   // a different target is in range: switch to the nearest one
+            _currentTarget = bestOther;
             return _currentTarget;
         }
 
-        if (currentInRadius)
-            return null;        // only the current target is in range: keep it
+        return currentInRange ? _currentTarget : null;
+    }
 
-        return null;                     // nothing in range
+    /// <summary>
+    /// Measure how far apart are 2 point:
+    /// - where player is looking
+    /// - where a world object appears on screen (2d)
+    /// </summary>
+    /// <param name="worldPos"></param>
+    /// <returns></returns>
+    private float ScreenDistance(Vector3 worldPos)
+    {
+        Vector3 vp = _cam.WorldToViewportPoint(worldPos);
+        if (vp.z <= 0f) return float.MaxValue;
+
+        // Viewport x and y are both 0..1, so correct for aspect ratio to get a round circle
+        float dx = (vp.x - _gazeViewport.x) * _cam.aspect;
+        float dy = vp.y - _gazeViewport.y;
+        return Mathf.Sqrt(dx * dx + dy * dy);
     }
 
     /// <summary>
@@ -201,8 +218,29 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
         return p != null ? p : root;
     }
 
+    /// <summary>
+    /// Used to toggle the debug showing what area is used for targetting
+    /// </summary>
     public void ToggleDebug()
     {
         debugShowArea = !debugShowArea;
+    }
+
+    /// <summary>
+    /// Used for adjusting how large the selection area of the gaze is
+    /// </summary>
+    /// <param name="bigger">
+    /// if true, makes it bigger, if false makes it smaller
+    /// </param>
+    public void AdjustArea(bool bigger)
+    {
+        if (bigger)
+        {
+            gazeRadius += adjustTick;
+        }
+        else
+        {
+            gazeRadius -= adjustTick;
+        }
     }
 }

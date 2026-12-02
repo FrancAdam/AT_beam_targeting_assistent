@@ -13,9 +13,11 @@ public class CameraTargetTracker : MonoBehaviour
     [SerializeField] private Transform playerCameraRoot;
 
     [Header("Tracking")]
-    [SerializeField] private Transform currentTarget;
     [SerializeField] private bool trackingOn = true;
+    
+    
 
+    private Transform _currentTarget;
     private Transform _pivot;
     private bool _isActive;
     private TrackOutline outlined;
@@ -50,18 +52,22 @@ public class CameraTargetTracker : MonoBehaviour
         UpdatePivot();
     }
 
+    /// <summary>
+    /// Keep the tracking camera in correct position to the player
+    /// </summary>
     private void UpdatePivot()
     {
         _pivot.position = playerCameraRoot.position;
 
-        Vector3 dir = currentTarget.position - _pivot.position;
+        Vector3 dir = _currentTarget.position - _pivot.position;
         dir.y = 0f;
         if (dir.sqrMagnitude > 0.0001f)
             _pivot.rotation = Quaternion.LookRotation(dir, Vector3.up);
     }
 
-    // Copy the tracking camera's look direction into the player controller,
-    // so when tracking ends the player camera is already facing the same way.
+    /// <summary>
+    /// Used for syncing the player and tracking cameras
+    /// </summary>
     private void SyncPlayerCamera()
     {
         if (playerController == null) return;
@@ -70,13 +76,15 @@ public class CameraTargetTracker : MonoBehaviour
         playerController.SetCameraAngles(e.y, Mathf.DeltaAngle(0f, e.x));
     }
 
-
+    /// <summary>
+    /// Aplies the trackingCamera direction. Tracks _currentTarget
+    /// </summary>
     void Apply()
     {
         if (playerCamera == null || trackingCamera == null) return;
 
         bool wasActive = _isActive;
-        _isActive = trackingOn && currentTarget != null;
+        _isActive = trackingOn && _currentTarget != null;
 
         // Tracking just ended: hand the current view back to the player camera
         if (wasActive && !_isActive)
@@ -88,7 +96,7 @@ public class CameraTargetTracker : MonoBehaviour
         }
 
         trackingCamera.Follow = _pivot;          // _pivot needed to keep the camera behind the player
-        trackingCamera.LookAt = currentTarget;  // direction of the camera
+        trackingCamera.LookAt = _currentTarget;  // direction of the camera
         trackingCamera.Priority.Value = playerCamera.Priority.Value + (_isActive ? 10 : -10);
 
         if (playerController != null)
@@ -99,17 +107,25 @@ public class CameraTargetTracker : MonoBehaviour
         UpdateOutline();
     }
 
-    // Call these later from the Beam eye tracking code
+    /// <summary>
+    /// Called from TrackingInput.cs on the player -> sets tracking target if possible
+    /// </summary>
+    /// <param name="target">
+    /// whatever the player is looking at and is trackable
+    /// </param>
     public void SetTarget(Transform target)
     {
         if (!trackingOn)
         {
             trackingOn = true;
         }
-        currentTarget = target;
+        _currentTarget = target;
         Apply();
     }
 
+    /// <summary>
+    /// Deselects and turns of the tracking
+    /// </summary>
     public void DeselectTarget()
     {
         if (trackingOn)
@@ -121,16 +137,23 @@ public class CameraTargetTracker : MonoBehaviour
         Apply();
     }
 
+    /// <summary>
+    /// Getter for Tracking on or off
+    /// </summary>
+    /// <returns></returns>
     public bool GetTrackingStatus()
     {
-        return trackingOn;
+        return trackingOn; // TODO: this might not need to exist anymore, not sure
     }
 
+    /// <summary>
+    /// Updates the shader outline on the currently selected target
+    /// </summary>
     private void UpdateOutline()
     {
-        // currentTarget may be a child (e.g. CenterPoint), so look up to the root
-        TrackOutline wanted = (_isActive && currentTarget != null)
-            ? currentTarget.GetComponentInParent<TrackOutline>()
+        // _currentTarget may be a child (e.g. CenterPoint), so look up to the root
+        TrackOutline wanted = (_isActive && _currentTarget != null)
+            ? _currentTarget.GetComponentInParent<TrackOutline>()
             : null;
 
         if (wanted == outlined) return;
