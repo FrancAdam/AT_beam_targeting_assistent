@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 1266723921387536942}
   - component: {fileID: 806133039287154622}
   - component: {fileID: 6609205922395487919}
+  - component: {fileID: 1094525532909943242}
   - component: {fileID: 521510776349280087}
   m_Layer: 0
   m_Name: Roaming_Target
@@ -101,7 +102,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 2a495cd08304f924a99dad3e3a60d552, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -163,6 +164,19 @@ MonoBehaviour:
   agent: {fileID: 521510776349280087}
   range: 10
   centerPoint: {fileID: 7270814246592778300}
+--- !u!114 &1094525532909943242
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946208618867874801}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 942433f4be6b83f4090ac689eed8631d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrackOutline
+  outlineMaterial: {fileID: 2100000, guid: 276dc3597f418e84b9830ae353dc3ae6, type: 2}
 --- !u!195 &521510776349280087
 NavMeshAgent:
   m_ObjectHideFlags: 0

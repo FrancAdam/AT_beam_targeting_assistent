@@ -10,8 +10,9 @@ public class TrackingInput : MonoBehaviour
 
     public InputActionAsset InputActions;
 
-    private InputAction _toggleTargeting;
+    private InputAction _deselectTarget;
     private InputAction _switchTarget;
+    private InputAction _debugToggle;
 
     private void OnEnable()
     {
@@ -26,16 +27,17 @@ public class TrackingInput : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-        _toggleTargeting = InputSystem.actions.FindAction("ToggleTargetting"); // might need to be "Player/ToggleTargetting"
+        _deselectTarget = InputSystem.actions.FindAction("DeselectTarget"); // might need to be "Player/DeselectTarget"
         _switchTarget = InputSystem.actions.FindAction("SwitchTarget");
+        _debugToggle = InputSystem.actions.FindAction("DebugToggle");
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (_toggleTargeting.WasPressedThisFrame())
+        if (_deselectTarget.WasPressedThisFrame())
         {
-            _camTracker.ToggleTracking();
+            _camTracker.DeselectTarget();
         }
 
         if (_switchTarget.WasPressedThisFrame())
@@ -44,7 +46,7 @@ public class TrackingInput : MonoBehaviour
             {
                 return;
             }
-            // Call getTarget() on EyeBeam
+            // Get target and return if no target found
             Transform target = _eyeBeam.GetTarget();
             if (target == null)
             {
@@ -52,6 +54,11 @@ public class TrackingInput : MonoBehaviour
                 return;
             }
             _camTracker.SetTarget(target);
+        }
+
+        if (_debugToggle.WasPressedThisFrame())
+        {
+            _eyeBeam.ToggleDebug();
         }
     }
 }

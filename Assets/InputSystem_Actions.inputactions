@@ -88,7 +88,7 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "ToggleTargetting",
+                    "name": "DeselectTarget",
                     "type": "Button",
                     "id": "50e10b42-e1bd-4ae4-b37b-f617df50857a",
                     "expectedControlType": "",
@@ -100,6 +100,15 @@
                     "name": "SwitchTarget",
                     "type": "Button",
                     "id": "13d6a436-3dfe-4b6f-a81a-49f3c1ba1448",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "DebugToggle",
+                    "type": "Button",
+                    "id": "0834391e-e180-4722-af53-9bc1d95a8602",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -495,11 +504,11 @@
                 {
                     "name": "",
                     "id": "0220c3d6-9617-45f1-83bd-5d1958564cd4",
-                    "path": "<Keyboard>/c",
+                    "path": "<Keyboard>/r",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
-                    "action": "ToggleTargetting",
+                    "action": "DeselectTarget",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -510,7 +519,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Gamepad",
-                    "action": "ToggleTargetting",
+                    "action": "DeselectTarget",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -533,6 +542,28 @@
                     "processors": "",
                     "groups": ";Gamepad",
                     "action": "SwitchTarget",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ced11d86-b9cd-4d26-911a-7c8d9d1be26c",
+                    "path": "<Keyboard>/p",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "DebugToggle",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e6a74ce2-bcc9-43bf-83dc-fc0a7b4f568f",
+                    "path": "<Gamepad>/select",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "DebugToggle",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

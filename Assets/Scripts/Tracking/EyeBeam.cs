@@ -12,15 +12,21 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
 
     [Header("Targeting")]
     [SerializeField] private string targetTag = "Targetable";
-    [SerializeField] private float targetRadius = 2f;
-    //[Tooltip("Layers the eye beam ray can hit, Exclude player")] 
-    //[SerializeField] private LayerMask beamMask = -0;
+    [SerializeField] private float targetRadius = 10f;
+    
     [Tooltip("If a targetable has a child with this name, the camera aims at it instead")]
     [SerializeField] private string aimPointName = "CenterPoint";
+
+    [Header("Debug")]
+    [Tooltip("Show the area the eye tracking is targetting")]
+    [SerializeField] private bool debugShowArea = false;
+    [SerializeField] private Color debugAreaColor = new Color(1f, 0.92f, 0.1f, 0.25f);
 
 
     private LineRenderer _line;
     private Camera _cam;
+    private Transform _debugSphere;
+    private Material _debugMaterial;
 
     private Vector3 _beamEnd;
     private bool _hasBeam;
@@ -29,7 +35,27 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
 
 
     private void Awake()
+    { 
+        _cam = Camera.main;
+
+        CreateDebug();
+    }
+
+    private void OnDestroy()
     {
+        if (_debugSphere != null)
+        {
+            Destroy(_debugSphere.gameObject);
+        }
+        if (_debugMaterial != null)
+        {
+            Destroy(_debugMaterial);
+        }
+    }
+
+    private void CreateDebug()
+    {
+        // Line
         _line = GetComponent<LineRenderer>();
         _line.positionCount = 2;
         _line.useWorldSpace = true;
@@ -39,7 +65,20 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
             _line.material = new Material(Shader.Find("Sprites/Default"));
         _line.startColor = _line.endColor = Color.red;
 
-        _cam = Camera.main;
+        // Sphere
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        go.name = "EyeBeam_DebugArea";
+
+        // no collider visual only
+        Destroy(go.GetComponent<Collider>());
+
+        // Sprites/Default supports transparency and works in any render pipeline
+        _debugMaterial = new Material(Shader.Find("Sprites/Default"));
+        _debugMaterial.color = debugAreaColor;
+        go.GetComponent<Renderer>().sharedMaterial = _debugMaterial;
+
+        _debugSphere = go.transform;
+        _debugSphere.gameObject.SetActive(false);
     }
 
     private void LateUpdate()
@@ -48,13 +87,13 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
 
         if (betInputDevice == null || _cam == null || rayOrigin == null)
         {
-            _line.enabled = false;
+            HideVisuals();
             return;
         }
 
         if (betInputDevice.trackingStatus.ReadValue() != 1)
         {
-            _line.enabled = false;
+            HideVisuals();
             return;
         }
 
@@ -72,20 +111,36 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
         _beamEnd = end;
         _hasBeam = true;
 
-        _line.enabled = true;
+        UpdateVisuals(start, end);
+    }
+
+    private void UpdateVisuals(Vector3 start, Vector3 end)
+    {
+        // Line and sphere are both debug-only
+        _line.enabled = debugShowArea;
+        _debugSphere.gameObject.SetActive(debugShowArea);
+
+        if (!debugShowArea)
+        {
+            return;
+        }
+        //line
         _line.SetPosition(0, start);
         _line.SetPosition(1, end);
+        //sphere
+        _debugSphere.position = end;
+        _debugSphere.localScale = Vector3.one * (targetRadius * 2f);
+        _debugMaterial.color = debugAreaColor;
+    }
+
+    private void HideVisuals()
+    {
+        _line.enabled = false;
+        if (_debugSphere != null) _debugSphere.gameObject.SetActive(false);
     }
 
     public Transform GetTarget()
     {
-        // using the already existing raycast in a certain radius at the end of the raycast
-        // if a gameobject with a tag "targetable" collides with the radius it returns its Transform (needs to be its specific transorm so the camera can follow it
-        // - if theres no target return null
-        // - if its pressed when a target is already selected:
-        //              - if theres no other target, keep the same target
-        //              - if theres a different target in the radius, select the other target
-        // - always prioritze the one closes to the center of the raycast
         if (!_hasBeam)
         {
             return null;
@@ -144,5 +199,10 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
     {
         Transform p = root.Find(aimPointName);
         return p != null ? p : root;
+    }
+
+    public void ToggleDebug()
+    {
+        debugShowArea = !debugShowArea;
     }
 }

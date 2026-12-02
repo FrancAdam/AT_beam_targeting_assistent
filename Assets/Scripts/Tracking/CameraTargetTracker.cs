@@ -18,6 +18,7 @@ public class CameraTargetTracker : MonoBehaviour
 
     private Transform _pivot;
     private bool _isActive;
+    private TrackOutline outlined;
 
     void Awake()
     {
@@ -94,30 +95,48 @@ public class CameraTargetTracker : MonoBehaviour
         {
             playerController.LockCameraPosition = _isActive;
         }
+
+        UpdateOutline();
     }
 
     // Call these later from the Beam eye tracking code
     public void SetTarget(Transform target)
     {
+        if (!trackingOn)
+        {
+            trackingOn = true;
+        }
         currentTarget = target;
         Apply();
     }
 
-    public void ToggleTracking()
+    public void DeselectTarget()
     {
         if (trackingOn)
         {
             trackingOn = false;
             SetTarget(null);
         }
-        else
-        {
-            trackingOn = true;
-        }
+
         Apply();
     }
+
     public bool GetTrackingStatus()
     {
         return trackingOn;
+    }
+
+    private void UpdateOutline()
+    {
+        // currentTarget may be a child (e.g. CenterPoint), so look up to the root
+        TrackOutline wanted = (_isActive && currentTarget != null)
+            ? currentTarget.GetComponentInParent<TrackOutline>()
+            : null;
+
+        if (wanted == outlined) return;
+
+        if (outlined != null) outlined.SetOutline(false);
+        outlined = wanted;
+        if (outlined != null) outlined.SetOutline(true);
     }
 }
