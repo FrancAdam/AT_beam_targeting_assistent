@@ -1,0 +1,7 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/GameplayUI_USS.uss?fileID=7433441132597879392&amp;guid=c266daab044f9734e82791ee4de21e33&amp;type=3#GameplayUI_USS"/>
+    <ui:VisualElement name="Container" style="flex-grow: 1;">
+        <ui:Image name="Image"/>
+        <ui:Label text="Debug&#10;" class="controlHint" style="white-space: nowrap; width: 258px;"/>
+    </ui:VisualElement>
+</ui:UXML>
