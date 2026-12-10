@@ -1,0 +1,20 @@
+:root {
+}
+
+.controlHint {
+    font-size: 40px;
+    -unity-font-definition: resource("FlatSkin/Font/Roboto-MediumItalic");
+    -unity-font-style: normal;
+    -unity-text-outline-color: rgb(255, 232, 0);
+    -unity-text-outline-width: 0;
+    background-color: rgb(255, 255, 255);
+    -unity-text-align: middle-left;
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+.label {
+    width: 213px;
+    padding-left: 10px;
+    -unity-font-definition: url("project://database/Assets/UI%20Toolkit/Roboto-MediumItalic.ttf?fileID=12800000&guid=cb29a0509add8364bb98aab02d7f9042&type=3#Roboto-MediumItalic");
+}

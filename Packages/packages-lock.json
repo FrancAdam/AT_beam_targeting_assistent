@@ -1,5 +1,11 @@
 {
   "dependencies": {
+    "com.unity.2d.sprite": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
     "com.unity.ai.navigation": {
       "version": "2.0.13",
       "depth": 0,
@@ -256,7 +262,7 @@
       "url": "https://packages.unity.com"
     },
     "tech.eyeware.beam-eye-tracker": {
-      "version": "file:C:/UWE_GTY3_Win/beam_eye_tracker_sdk-2.2.0/unity/beam-eye-tracker-plugin",
+      "version": "file:C:/Users/adamf/Documents/UWE_GTY3_Win/beam_eye_tracker_sdk-2.2.0/unity/beam-eye-tracker-plugin",
       "depth": 0,
       "source": "local",
       "dependencies": {

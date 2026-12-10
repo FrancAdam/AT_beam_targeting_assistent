@@ -1,0 +1,30 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/GameplayUI_USS.uss?fileID=7433441132597879392&amp;guid=c266daab044f9734e82791ee4de21e33&amp;type=3#GameplayUI_USS"/>
+    <ui:VisualElement name="Controls" style="flex-grow: 0; align-self: flex-end; margin-top: 0; margin-bottom: 0; flex-shrink: 0; position: absolute; bottom: 162px; right: 24px;">
+        <ui:VisualElement name="Target" style="flex-grow: 1;">
+            <ui:Label text="Target" class="controlHint label" style="white-space: nowrap;">
+                <ui:Image name="Image" source="project://database/Assets/UI%20Toolkit/UiImages/kb_light_all.png?fileID=2114626626&amp;guid=07783d00ef1cef244bc327ef851b2545&amp;type=3#kb_light_all_82" style="height: 50px; width: 50px; align-self: flex-end;"/>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="Deselect" style="flex-grow: 1;">
+            <ui:Label text="Deselect" class="controlHint label" style="white-space: nowrap;">
+                <ui:Image name="Image" source="project://database/Assets/UI%20Toolkit/UiImages/kb_light_all.png?fileID=-1000428411&amp;guid=07783d00ef1cef244bc327ef851b2545&amp;type=3#kb_light_all_270" style="height: 50px; width: 50px; align-self: flex-end;"/>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="Debug" style="flex-grow: 1;">
+            <ui:Label text="Debug&#10;" class="controlHint label" style="white-space: nowrap;">
+                <ui:Image name="Image" source="project://database/Assets/UI%20Toolkit/UiImages/kb_light_all.png?fileID=-1030940723&amp;guid=07783d00ef1cef244bc327ef851b2545&amp;type=3#kb_light_all_242" style="height: 50px; width: 50px; align-self: flex-end;"/>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="AreaIncrease" style="flex-grow: 1;">
+            <ui:Label text="Area +&#10;" class="controlHint label" style="white-space: nowrap;">
+                <ui:Image name="Image" source="project://database/Assets/UI%20Toolkit/UiImages/kb_light_all.png?fileID=-1289437060&amp;guid=07783d00ef1cef244bc327ef851b2545&amp;type=3#kb_light_all_206" style="height: 50px; width: 50px; align-self: flex-end;"/>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="AreaDecrease" style="flex-grow: 1;">
+            <ui:Label text="Area -&#10;" class="controlHint label" style="white-space: nowrap;">
+                <ui:Image name="Image" source="project://database/Assets/UI%20Toolkit/UiImages/kb_light_all.png?fileID=-1947710769&amp;guid=07783d00ef1cef244bc327ef851b2545&amp;type=3#kb_light_all_238" style="height: 50px; width: 50px; align-self: flex-end;"/>
+            </ui:Label>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
