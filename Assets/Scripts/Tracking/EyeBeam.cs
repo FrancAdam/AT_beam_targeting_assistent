@@ -41,16 +41,6 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
         CreateDebug();
     }
 
-    //private override void OnDestroy()
-    //{
-    //    base.OnDestroy();
-
-    //    if (_circleTex != null)
-    //    {
-    //        Destroy(_circleTex);
-    //    }
-    //}
-
     /// <summary>
     /// Creates the line and circle debug to signal where the player is looking
     /// </summary>
@@ -78,6 +68,9 @@ public class EyeBeam : BeamEyeTrackerMonoBehaviour
         _circleTex.Apply();
     }
 
+    /// <summary>
+    /// Manages the debug circle
+    /// </summary>
     private void OnGUI()
     {
         if (!debugShowArea || !_hasBeam) return;

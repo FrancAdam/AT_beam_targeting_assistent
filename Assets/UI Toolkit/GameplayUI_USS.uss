@@ -13,9 +13,8 @@
     margin-bottom: 5px;
 }
 
-
-
 .label {
     width: 213px;
     padding-left: 10px;
+    -unity-font-definition: url("project://database/Assets/UI%20Toolkit/Roboto-MediumItalic.ttf?fileID=12800000&guid=cb29a0509add8364bb98aab02d7f9042&type=3#Roboto-MediumItalic");
 }
